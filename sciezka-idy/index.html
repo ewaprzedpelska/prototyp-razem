@@ -72,6 +72,19 @@ svg.ic.sm { width: 16px; height: 16px; stroke-width: 2; }
 .restart { margin-top: 14px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--ink); font-weight: 600; font-size: 14.5px; }
 .restart.dark { background: var(--ink); color: var(--paper); }
 
+/* Embed: only the phone, a mode switch and a one-line hint */
+body.embed { background: transparent; }
+body.embed .wrap { min-height: 0; flex-direction: column; justify-content: flex-start; gap: 12px; padding: 12px 8px 16px; }
+body.embed .guide { width: 360px; max-width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+body.embed .g-logo, body.embed .g-title, body.embed .prog, body.embed .cap { display: none !important; }
+body.embed #modes { margin: 0 !important; flex: 1 1 0; min-width: 0; max-width: none !important; }
+body.embed .phone { height: 720px; }
+body.embed .emb-hint { order: 3; }
+body.embed #modes button { padding: 0 8px; white-space: nowrap; font-size: 13.5px; }
+body.embed .restart { margin: 0; min-height: 40px; padding: 0 14px; }
+.emb-hint { display: none; flex: 1 0 100%; margin: 0; font-size: 13.5px; line-height: 1.35; color: var(--muted); }
+body.embed .emb-hint { display: block; }
+body.embed.nohint .emb-hint { display: none; }
 @media (max-width: 820px) {
   .wrap { flex-direction: column; gap: 18px; padding: 14px 10px 24px; }
   .guide { width: 360px; max-width: 100%; }
@@ -307,6 +320,7 @@ svg.ic.sm { width: 16px; height: 16px; stroke-width: 2; }
       <p class="cap-q" id="capQ"></p>
       <p class="cap-h" id="capH"><b>!</b><span></span></p>
     </div>
+    <p class="emb-hint" id="embHint"></p>
     <button class="restart" id="restart"><svg class="ic sm"><use href="#i-redo"/></svg>Zacznij od nowa</button>
   </aside>
   <div class="phone"><div class="scr" id="scr"></div></div>
@@ -650,6 +664,7 @@ svg.ic.sm { width: 16px; height: 16px; stroke-width: 2; }
     document.querySelector('#capH span').textContent = st.banner && !state.bell ? 'Wracamy na ekran główny. Przy dzwonku pojawiła się kropka, kliknij go.' : st.h;
     document.querySelector('#capH b').textContent = last ? '✓' : '→';
     document.getElementById('restart').classList.toggle('dark', last);
+    document.getElementById('embHint').textContent = document.querySelector('#capH span').textContent;
   }
 
   // Re-render in place, without the screen transition.
@@ -1105,9 +1120,12 @@ svg.ic.sm { width: 16px; height: 16px; stroke-width: 2; }
     timers.forEach(clearTimeout); timers = [];
     [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); });
     document.body.classList.toggle('free', mode === 'free');
-    if (mode === 'free') { freeReset(); renderFree(); } else reset();
+    if (mode === 'free') { freeReset(); renderFree(); document.getElementById('embHint').textContent = 'Swobodnie: wszystko działa, napisz wiadomość, dodaj zadanie albo wydatek.'; } else reset();
   });
   freeReset();
+  var qs = new URLSearchParams(location.search);
+  if (window.RAZEM_EMBED || qs.get('embed') === '1') document.body.classList.add('embed');
+  if (qs.get('hint') === '0') document.body.classList.add('nohint');
 
   reset();
   var q = +(new URLSearchParams(location.search).get('krok') || 0);

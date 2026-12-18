@@ -61,3 +61,7 @@ Najnowsza wersja prototypu to jeden plik: `sciezka-idy/index.html` (HTML, CSS i 
 - Przełącznik „Ścieżka Idy / Swobodnie” nad tytułem.
 - `?krok=N` otwiera ścieżkę od danego kroku, `?tryb=swobodny` od razu włącza tryb swobodny.
 - Propozycje ekranów z rund 1 i 2 są w `propozycje/`, szkice i inspiracje w `references/`.
+
+### Osadzanie na landing page
+
+`sciezka-idy/embed.html` to ta sama aplikacja bez panelu po lewej: sam telefon, przełącznik „Ścieżka Idy / Swobodnie”, przycisk „Zacznij od nowa” i jednozdaniowa podpowiedź. Parametry: `?tryb=swobodny` (start w trybie swobodnym), `?hint=0` (bez podpowiedzi). Zalecany iframe: szerokość 100% (max 400 px), wysokość 840 px.

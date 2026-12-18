@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<script>window.RAZEM_EMBED = true;</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Razem · ścieżka Idy</title>
+<meta name="claude:search" content="Klikalny prototyp mobilnej aplikacji do wspólnej opieki nad dziećmi, prowadzony krok po kroku przez sześć etapów ścieżki użytkownika. Obok telefonu jest pasek postępu, podpis etapu i wskazówka, co kliknąć. Jasne, brzoskwiniowe kolory z ziarnem, przycisk Zacznij od nowa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400..800;1,400..600&display=swap&subset=latin-ext" rel="stylesheet">
+<style>
+:root {
+  --paper: #f8f4ef;
+  --paper-2: #f3ede5;
+  --paper-3: #ebe2d7;
+  --white: #fffcf8;
+  --ink: #161412;
+  --muted: #625c54;
+  --line: rgba(22, 20, 18, 0.1);
+  --line-strong: rgba(22, 20, 18, 0.22);
+  --me-1: #f3a7a2;
+  --me-2: #f39a6c;
+  --me: linear-gradient(120deg, var(--me-1), var(--me-2));
+  --me-soft: #fbdccd;
+  --dad: #86a3ee;
+  --dad-soft: #d8e2fb;
+  --hot: #ef5a35;
+  --hot-soft: #ffd8ca;
+  --ok: #2f7d50;
+  --ok-soft: #d9eedf;
+  --serif: 'Hanken Grotesk', system-ui, sans-serif;
+  --sans: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--sans);
+  color: var(--ink);
+  background: radial-gradient(50% 45% at 85% 5%, rgba(243, 154, 108, 0.28), transparent 70%), radial-gradient(40% 40% at 5% 90%, rgba(134, 163, 238, 0.22), transparent 70%), #f5f0ea;
+  -webkit-font-smoothing: antialiased;
+}
+p, h1, h2, h3 { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+svg.ic.sm { width: 16px; height: 16px; stroke-width: 2; }
+
+/* ---------- layout: guide + phone ---------- */
+.wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; gap: 56px; padding: 32px 20px; }
+.guide { width: 340px; flex: none; }
+.g-logo { font-family: var(--sans); font-weight: 600; font-size: 17px; letter-spacing: -0.02em; }
+.g-logo sup { font-size: 10px; }
+.g-title { font-family: var(--serif); font-weight: 800; font-size: 44px; line-height: 1; letter-spacing: -0.035em; margin-top: 10px; }
+.g-title em { font-style: italic; }
+.prog { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 26px; }
+.prog button { display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.prog i { display: block; height: 6px; border-radius: 99px; background: var(--paper-3); }
+.prog .done i { background: var(--ink); }
+.prog .now i { background: var(--me); }
+.prog .now { color: var(--ink); font-weight: 600; }
+.cap { margin-top: 22px; padding: 20px; border-radius: 24px; background: rgba(255, 252, 248, 0.75); }
+.cap-n { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.cap-q { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 19px; line-height: 1.25; margin-top: 8px; }
+.cap-h { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 15px; font-weight: 500; line-height: 1.35; }
+.cap-h b { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--hot); color: #fff; font-size: 13px; }
+.cap-h.nudge { animation: nudge 0.4s; }
+@keyframes nudge { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.free .path-only, body:not(.free) .free-only { display: none !important; }
+.inp { display: block; width: 100%; margin-top: 2px; padding: 0; border: 0; background: transparent; font: inherit; font-size: 16px; color: var(--ink); outline: none; }
+.inp::placeholder { color: var(--muted); font-weight: 400; }
+.composer .inp { margin: 0; }
+.restart { margin-top: 14px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--ink); font-weight: 600; font-size: 14.5px; }
+.restart.dark { background: var(--ink); color: var(--paper); }
+
+/* Embed: only the phone, a mode switch and a one-line hint */
+body.embed { background: transparent; }
+body.embed .wrap { min-height: 0; flex-direction: column; justify-content: flex-start; gap: 12px; padding: 12px 8px 16px; }
+body.embed .guide { width: 360px; max-width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+body.embed .g-logo, body.embed .g-title, body.embed .prog, body.embed .cap { display: none !important; }
+body.embed #modes { margin: 0 !important; flex: 1 1 0; min-width: 0; max-width: none !important; }
+body.embed .phone { height: 720px; }
+body.embed .emb-hint { order: 3; }
+body.embed #modes button { padding: 0 8px; white-space: nowrap; font-size: 13.5px; }
+body.embed .restart { margin: 0; min-height: 40px; padding: 0 14px; }
+.emb-hint { display: none; flex: 1 0 100%; margin: 0; font-size: 13.5px; line-height: 1.35; color: var(--muted); }
+body.embed .emb-hint { display: block; }
+body.embed.nohint .emb-hint { display: none; }
+@media (max-width: 820px) {
+  .wrap { flex-direction: column; gap: 18px; padding: 14px 10px 24px; }
+  .guide { width: 360px; max-width: 100%; }
+  .g-title { font-size: 30px; }
+  .prog { margin-top: 14px; }
+  .cap { margin-top: 12px; padding: 14px 16px; }
+  .cap-q { font-size: 17px; }
+}
+
+/* ---------- phone ---------- */
+.phone { position: relative; width: 360px; height: 760px; border-radius: 50px; padding: 7px; background: #fbf8f4; box-shadow: 0 0 0 1px rgba(22, 20, 18, 0.12), 0 40px 70px -40px rgba(22, 20, 18, 0.45); flex: none; }
+.scr { position: relative; width: 100%; height: 100%; border-radius: 43px; overflow: hidden; background: var(--paper); isolation: isolate; font-size: 15px; line-height: 1.38; }
+.scr::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 90; background-image: var(--grain); background-size: 140px; opacity: 0.12; mix-blend-mode: multiply; }
+.view { position: absolute; inset: 0; animation: in 0.25s ease-out; background: radial-gradient(60% 30% at 100% 0%, rgba(243, 167, 162, 0.2), transparent 70%), radial-gradient(50% 25% at 0% 100%, rgba(134, 163, 238, 0.12), transparent 70%), var(--paper); }
+@keyframes in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .view, .ptr, .cap-h.nudge, .toast, .banner { animation: none !important; } }
+.blob { position: absolute; z-index: 0; border-radius: 50%; filter: blur(40px); pointer-events: none; }
+.view > .sb, .view > .pad { position: relative; z-index: 1; }
+
+.sb { display: flex; justify-content: space-between; align-items: center; height: 46px; padding: 0 28px 0 32px; font-size: 15px; font-weight: 600; }
+.sb span:last-child { display: flex; gap: 6px; align-items: center; }
+.sb i { display: block; width: 24px; height: 11px; border-radius: 3px; border: 1.5px solid var(--ink); }
+.pad { padding: 4px 22px 0; }
+
+.serif { font-family: var(--serif); font-weight: 800; letter-spacing: -0.04em; }
+.h1 { font-family: var(--serif); font-weight: 800; font-size: 36px; line-height: 1.02; letter-spacing: -0.035em; }
+.h1 em, .h2 em, .g-title em { font-style: italic; font-weight: 400; }
+.h2 { font-family: var(--serif); font-weight: 800; font-size: 26px; line-height: 1.08; letter-spacing: -0.03em; }
+.h3 { font-weight: 600; font-size: 17px; letter-spacing: -0.015em; }
+.mut { color: var(--muted); }
+.sm { font-size: 13.5px; } .xs { font-size: 12.5px; }
+.b { font-weight: 600; }
+.strike { text-decoration: line-through; }
+.flex { display: flex; align-items: center; }
+.between { justify-content: space-between; }
+.col { display: flex; flex-direction: column; }
+.grow { flex: 1; min-width: 0; }
+.g4 { gap: 4px; } .g6 { gap: 6px; } .g8 { gap: 8px; } .g10 { gap: 10px; } .g12 { gap: 12px; }
+.mt2 { margin-top: 2px; } .mt4 { margin-top: 4px; } .mt6 { margin-top: 6px; } .mt8 { margin-top: 8px; } .mt10 { margin-top: 10px; } .mt12 { margin-top: 12px; } .mt14 { margin-top: 14px; } .mt16 { margin-top: 16px; } .mt18 { margin-top: 18px; } .mt20 { margin-top: 20px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+.logo { font-weight: 600; font-size: 19px; letter-spacing: -0.03em; }
+.logo sup { font-size: 10px; }
+.ibtn { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; position: relative; }
+.ibtn.out { border: 1.5px solid var(--line-strong); }
+.ibtn.dark { background: var(--ink); color: var(--paper); }
+.ibtn .pip { position: absolute; top: 9px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--hot); }
+.bar { display: grid; grid-template-columns: 42px 1fr 42px; align-items: center; text-align: center; min-height: 48px; margin: 0 -8px; }
+
+.av { display: inline-grid; place-items: center; border-radius: 50%; font-weight: 600; flex: none; line-height: 1; border: 2px solid var(--paper); }
+.av.me { background: var(--me); } .av.dad { background: var(--dad); }
+.av.s { width: 26px; height: 26px; font-size: 11.5px; }
+.av.m { width: 36px; height: 36px; font-size: 14px; }
+.av.l { width: 52px; height: 52px; font-size: 20px; }
+.av.zo { background: linear-gradient(135deg, #ffd0a6, #f6a27a); }
+.av.ha { background: linear-gradient(135deg, #cfdcff, #9fb6f3); }
+.av.off { opacity: 0.55; }
+.av.on { box-shadow: 0 0 0 2px var(--ink); }
+.avs { display: inline-flex; } .avs .av + .av { margin-left: -9px; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); font-size: 13.5px; font-weight: 500; background: rgba(255, 252, 248, 0.45); white-space: nowrap; }
+.chip.soft { border-color: transparent; background: var(--paper-2); }
+.chip.dark { border-color: transparent; background: var(--ink); color: var(--paper); }
+.chip.ok { border-color: transparent; background: var(--ok-soft); color: #1f5236; }
+.chip.wait { border-color: transparent; background: var(--hot-soft); }
+.badge { display: inline-flex; align-items: center; min-height: 26px; padding: 0 11px; border-radius: 999px; background: var(--hot-soft); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; display: inline-block; }
+.dot.me { background: var(--me-2); } .dot.dad { background: var(--dad); }
+
+.card { position: relative; border-radius: 26px; padding: 18px; overflow: hidden; }
+.card.white { background: var(--white); }
+.card.paper { background: var(--paper-2); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--ink); font-size: 15px; font-weight: 600; }
+.btn.dark { background: var(--ink); color: var(--paper); }
+.btn.white { background: var(--white); border-color: var(--line-strong); }
+.btn.sm { min-height: 40px; font-size: 14px; padding: 0 16px; }
+.btn.block { width: 100%; }
+.btnrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.link { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; font-size: 14.5px; }
+.seg { display: flex; padding: 4px; border-radius: 999px; background: var(--paper-2); }
+.seg button { flex: 1; display: grid; place-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.seg button.on { background: var(--white); color: var(--ink); box-shadow: 0 1px 2px rgba(22, 20, 18, 0.06); }
+.field { padding: 12px 16px; border-radius: 18px; background: var(--white); }
+.hr { height: 1px; background: var(--line); }
+
+.tabbar { position: absolute; left: 12px; right: 12px; bottom: 14px; z-index: 20; display: flex; gap: 2px; padding: 5px; border-radius: 999px; background: rgba(255, 252, 248, 0.92); border: 1px solid var(--line); box-shadow: 0 14px 30px -20px rgba(22, 20, 18, 0.45); }
+.tabbar button { flex: 1; display: grid; place-items: center; min-height: 50px; border-radius: 999px; color: var(--muted); font-size: 13.5px; font-weight: 500; text-align: center; }
+.tabbar button.on { background: var(--me-soft); color: var(--ink); font-weight: 600; }
+.homebar { position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); z-index: 30; width: 120px; height: 5px; border-radius: 99px; background: var(--ink); opacity: 0.85; }
+
+/* home */
+.dayc { display: grid; place-items: center; height: 32px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+.dayc.me { background: var(--me-soft); } .dayc.dad { background: var(--dad-soft); }
+.dayc.on { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.home { display: flex; flex-direction: column; height: 100%; }
+.home .pad { flex: 1; display: flex; flex-direction: column; }
+.wallet { margin: 14px -10px 0; flex: 1; display: flex; flex-direction: column; }
+.wallet .wal:last-child { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: flex-start; border-radius: 30px 30px 34px 34px; }
+.wallet .wal:last-child > * { width: 100%; }
+.wal { text-align: left; flex-shrink: 0; }
+.peek { margin-top: 10px; padding-top: 6px; border-top: 1px solid rgba(22, 20, 18, 0.15); overflow: hidden; animation: peek 0.32s ease-out; }
+.peek p { display: flex; flex-direction: column; padding: 7px 0; font-size: 14px; line-height: 1.3; }
+.peek .mut-d { font-size: 13px; opacity: 0.75; }
+.peek .link { display: inline-block; margin-top: 6px; font-size: 14px; }
+@keyframes peek { from { max-height: 0; opacity: 0; } to { max-height: 240px; opacity: 1; } }
+.wal { display: block; width: 100%; border-radius: 30px 30px 0 0; padding: 18px 22px 36px; margin-top: -20px; box-shadow: 0 -10px 24px -16px rgba(22, 20, 18, 0.4); }
+.wal:first-child { margin-top: 0; }
+
+/* plan */
+.wd { display: grid; place-items: center; height: 46px; border-radius: 14px; font-weight: 600; font-size: 16px; }
+.wd.sm2 { height: 36px; font-size: 14px; border-radius: 12px; }
+.wd.me { background: var(--me-soft); } .wd.dad { background: var(--dad-soft); }
+.wd.today { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.wd.sel { box-shadow: inset 0 0 0 2px var(--hot); color: var(--ink); }
+.wd.gone { color: var(--muted); text-decoration: line-through; }
+.mgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.mgrid .h { font-size: 11.5px; color: var(--muted); }
+.mgrid .wd { height: 36px; font-size: 14px; border-radius: 11px; }
+
+/* chat */
+.msgs { display: flex; flex-direction: column; gap: 10px; }
+.msg { max-width: 86%; display: flex; flex-direction: column; gap: 4px; }
+.msg.me { align-self: flex-end; align-items: flex-end; }
+.bub { padding: 12px 16px; border-radius: 22px; font-size: 15px; line-height: 1.38; }
+.msg.me .bub { background: var(--paper-2); border-bottom-right-radius: 8px; }
+.msg.dad .bub { background: var(--white); border-bottom-left-radius: 8px; }
+.stamp { text-align: center; font-size: 12.5px; color: var(--muted); }
+.composer { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 18px; border-radius: 999px; background: var(--white); border: 1px solid var(--line); }
+.composer .ph { flex: 1; color: var(--muted); font-size: 15px; min-height: 44px; display: flex; align-items: center; }
+.flag { text-decoration: underline wavy var(--hot); text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+.tabs { display: flex; gap: 6px; overflow: hidden; margin-right: -22px; }
+.sysc { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 22px; background: var(--white); border: 1px solid var(--line); }
+.tick { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--hot); color: var(--ink); flex: none; }
+.typing { display: inline-flex; gap: 4px; padding: 14px 16px; border-radius: 22px; background: var(--white); border-bottom-left-radius: 8px; }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); opacity: 0.5; }
+
+/* task */
+.step { display: flex; align-items: center; gap: 12px; min-height: 26px; }
+.stepl { display: block; margin-left: 11px; width: 2px; height: 14px; background: var(--line-strong); }
+.cb { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; border: 1.6px solid var(--ink); flex: none; background: var(--white); }
+.cb.on { background: var(--ink); color: var(--paper); }
+.cb.round { border-radius: 50%; }
+.cb.mutedb { border-color: var(--line-strong); }
+
+/* overlays */
+.dim { position: absolute; inset: 0; z-index: 25; background: rgba(22, 20, 18, 0.28); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 30 !important; padding: 12px 22px 26px; border-radius: 36px 36px 0 0; background: var(--paper); overflow: hidden; animation: up 0.28s ease-out; }
+@keyframes up { from { transform: translateY(40%); opacity: 0; } }
+.grab { display: block; width: 40px; height: 5px; border-radius: 99px; background: rgba(22, 20, 18, 0.25); margin: 0 auto 16px; }
+.banner { position: absolute; left: 10px; right: 10px; top: 50px; z-index: 40 !important; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 24px; background: rgba(255, 252, 248, 0.96); box-shadow: 0 18px 40px -18px rgba(22, 20, 18, 0.55); animation: drop 0.3s ease-out; }
+@keyframes drop { from { transform: translateY(-30px); opacity: 0; } }
+.toast { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 40 !important; padding: 10px 18px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 500; white-space: nowrap; }
+
+/* expenses */
+.tbl { border-radius: 22px; background: var(--white); padding: 4px 16px; }
+.tr { display: grid; grid-template-columns: 1fr auto 28px; gap: 10px; align-items: center; min-height: 58px; border-bottom: 1px solid var(--line); text-align: left; width: 100%; }
+.tr:last-child { border-bottom: 0; }
+.tr.th { min-height: 34px; font-size: 12px; color: var(--muted); }
+.tr .amt { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.st { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; }
+.st.ok { background: var(--ok-soft); color: var(--ok); }
+.st.wait { background: var(--hot-soft); color: #a63b1d; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.split div { border-radius: 22px; padding: 12px 16px; }
+
+/* kids */
+.info { padding: 14px 16px; border-radius: 20px; background: var(--white); }
+.albums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.alb { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; text-align: center; line-height: 1.2; position: relative; }
+.alb span.ico { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 20px; }
+.alb .badge { position: absolute; top: -6px; right: -4px; min-height: 22px; padding: 0 8px; font-size: 11.5px; background: var(--hot); color: #fff; }
+.photo { position: relative; border-radius: 18px; overflow: hidden; background: var(--paper-3); }
+.photo::before { content: ''; position: absolute; inset: -10%; filter: blur(18px); }
+.p1::before { background: radial-gradient(45% 50% at 50% 45%, #ff9a6b, #ffc79a 45%, transparent 75%), #efe6dc; }
+.p2::before { background: radial-gradient(45% 45% at 50% 50%, #f7a3c4, #f6cfe0 50%, transparent 78%), #f1e6ea; }
+.p3::before { background: radial-gradient(45% 45% at 50% 50%, #9fb6f3, #dbe4fb 50%, transparent 80%), #eceaf0; }
+.p4::before { background: radial-gradient(45% 50% at 50% 55%, #f07b55, #ffb59a 45%, transparent 78%), #f2e3da; }
+.p5::before { background: radial-gradient(45% 45% at 50% 50%, #ffd8a1, #fbe8c8 50%, transparent 80%), #f3ece0; }
+.p6::before { background: radial-gradient(40% 45% at 40% 40%, #f7a3c4, transparent 70%), radial-gradient(50% 50% at 65% 65%, #ffb071, transparent 70%), radial-gradient(60% 60% at 30% 80%, #9fb6f3, transparent 70%), #efe6e0; }
+.ptag { position: absolute; left: 10px; bottom: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 252, 248, 0.9); font-size: 11.5px; font-weight: 600; }
+
+/* highlight of the next click */
+.caret { display: inline-block; width: 1.5px; height: 1.1em; margin-left: 1px; vertical-align: -2px; background: var(--ink); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.ptr { position: absolute; z-index: 80; width: 22px; height: 22px; margin-left: -11px; display: grid; place-items: center; color: var(--ink); filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff); pointer-events: none; }
+.ptr svg { width: 20px; height: 20px; stroke-width: 2.4; }
+.ptr.dn { margin-top: -24px; } .ptr.dn svg { transform: rotate(90deg); }
+.ptr.up { margin-top: 2px; } .ptr.up svg { transform: rotate(-90deg); }
+@keyframes pulse { 50% { outline-offset: 6px; outline-color: rgba(239, 90, 53, 0.45); } }
+:focus-visible { outline: 2.5px solid var(--dad); outline-offset: 2px; }
+
+/* embedded: phone fills small frames */
+@media (max-width: 400px) {
+  .phone { width: 100%; height: 760px; border-radius: 0; padding: 0; box-shadow: none; background: none; }
+  .scr { border-radius: 0; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5l1.8 5 5 1.8-5 1.8-1.8 5-1.8-5-5-1.8 5-1.8z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M5 19h4L19.5 8.5a2.1 2.1 0 0 0-3-3L6 16z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3-5-3.5-5-1.2C7 8 9.5 8 12 8zM12 8c1.5-3 5-3.5 5-1.2C17 8 14.5 8 12 8z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 4l17 8-17 8 3-8zM7 12h14"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5"/></symbol>
+</defs></svg>
+
+<div class="wrap">
+  <aside class="guide" aria-live="polite">
+    <div class="g-logo">Razem<sup>®</sup></div>
+    <div class="seg" id="modes" style="margin-top:14px;max-width:300px"><button data-m="path" class="on">Ścieżka Idy</button><button data-m="free">Swobodnie</button></div>
+    <h1 class="g-title path-only">Ścieżka <em>Idy</em></h1>
+    <h1 class="g-title free-only">Klikaj <em>swobodnie</em></h1>
+    <nav class="prog path-only" id="prog"></nav>
+    <div class="cap free-only"><p class="cap-n">Tryb swobodny</p><p class="cap-q">Wszystkie podstawowe funkcje działają: możesz pisać wiadomości, dodawać zadania i wydatki, zmieniać termin w planie i przeglądać albumy.</p><p class="cap-h"><b>→</b><span>Spróbuj napisać do taty coś ostrego, np. ze słowem „zawsze”, a zobaczysz filtr tonu.</span></p></div>
+    <div class="cap path-only">
+      <p class="cap-n" id="capN"></p>
+      <p class="cap-q" id="capQ"></p>
+      <p class="cap-h" id="capH"><b>!</b><span></span></p>
+    </div>
+    <p class="emb-hint" id="embHint"></p>
+    <button class="restart" id="restart"><svg class="ic sm"><use href="#i-redo"/></svg>Zacznij od nowa</button>
+  </aside>
+  <div class="phone"><div class="scr" id="scr"></div></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Six CJM stages. Quotes are short captions for the presenter.
+  var STAGES = [
+    { name: 'Kalendarz', q: 'Szkoła przesunęła koncert Zosi. Ida zmienia termin raz, a Adam widzi to od razu.' },
+    { name: 'Status', q: 'Adam potwierdza, że odbierze Alę. Oboje widzą ten sam status.' },
+    { name: 'Zadanie', q: 'Skrzypce Zosi do lutnika: zadanie Adama na czwartek, 21 grudnia.' },
+    { name: 'Wydatek', q: 'Adam dodaje paragon za naprawę, 240 zł po połowie.' },
+    { name: 'Filtr tonu', q: 'Zanim Ida wyśle nerwową wiadomość, filtr tonu proponuje spokojniejszą wersję.' },
+    { name: 'Dzieci', q: 'Zdjęcia z koncertu trafiają do wspólnej galerii Zosi.' }
+  ];
+
+  // Guided steps: stage index, screen, hint, id of the element to click.
+  var STEPS = [
+    { s: 0, v: 'home', t: 'plan', h: 'Kliknij kafel Plan.' },
+    { s: 0, v: 'plan', t: 'propose', h: 'Możesz przełączyć widok Tydzień / Miesiąc. Potem kliknij „Zaproponuj zmianę”.' },
+    { s: 0, v: 'form', t: 'send', h: 'Nowy termin to piątek 17:30, Alę odbiera tata. Kliknij „Wyślij tacie”.' },
+    { s: 1, v: 'home', t: 'banner', h: 'Zmiana poszła do taty. Wracamy na ekran główny, kliknij powiadomienie z wątku Koncert.', banner: 'conf', toast: 'Wysłane do taty' },
+    { s: 1, v: 'chat1', t: 'home', h: 'Tata akceptuje zmianę jednym kliknięciem. Gdy pojawi się ptaszek, wróć strzałką na ekran główny.' },
+    { s: 2, v: 'home', t: 'w-tasks', h: 'Ida sama dodaje zadanie. Kliknij Zadania.' },
+    { s: 2, v: 'taskNew', t: 'addTask', h: 'Ida wpisuje, co trzeba zrobić, i dodaje notatkę. Potem kliknij „Dodaj zadanie”.' },
+    { s: 3, v: 'home', t: 'banner', h: 'Zadanie poszło do taty. Teraz tata dodał wydatek, kliknij powiadomienie.', banner: 'exp', toast: 'Zadanie wysłane do taty' },
+    { s: 3, v: 'exp', t: 'row', h: 'Kliknij wiersz „Naprawa skrzypiec”: ikonka po prawej pokazuje, że nie jest jeszcze rozliczony.' },
+    { s: 3, v: 'expd', t: 'accept', h: 'Sprawdź paragon i podział 50/50. Kliknij „Akceptuję”.' },
+    { s: 4, v: 'home', t: 'banner', h: 'Wydatek zaakceptowany. Kliknij wiadomość od taty z wątku Skrzypce.', banner: 'msg', accepted: true },
+    { s: 4, v: 'chat2', t: 'sendDraft', h: 'Ida odpisuje w nerwach. Gdy szkic się pojawi, kliknij strzałkę, żeby go wysłać.', accepted: true },
+    { s: 4, v: 'tone', t: 'useCalm', h: 'Filtr tonu zatrzymuje wiadomość. Kliknij „Użyj tej wersji”.', accepted: true },
+    { s: 5, v: 'home', t: 'banner', h: 'Wysłana spokojna wersja. Tata dodał zdjęcia, kliknij powiadomienie.', banner: 'pics', accepted: true, toast: 'Wysłano spokojniejszą wersję' },
+    { s: 5, v: 'kids', t: 'album', h: 'Karta Zosi. Kliknij album „Koncert”.' },
+    { s: 5, v: 'gallery', t: 'home', h: 'Zdjęcia z koncertu. Wróć strzałką na ekran główny.' },
+    { s: 5, v: 'home', t: null, h: 'To koniec ścieżki Idy. Kliknij „Zacznij od nowa”, żeby przejść ją jeszcze raz.', accepted: true }
+  ];
+
+  var scr = document.getElementById('scr');
+  var state, timers = [];
+
+  function reset() {
+    timers.forEach(clearTimeout); timers = [];
+    state = { i: 0, month: false, reply: false, kid: 'z', costs: 'cur' };
+    render();
+  }
+
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+
+  // ---------- small helpers ----------
+  function ic(id, cls) { return '<svg class="ic ' + (cls || '') + '"><use href="#i-' + id + '"/></svg>'; }
+  var SB = '<div class="sb"><span>9:41</span><span>' + '<svg class="ic sm"><use href="#i-more"/></svg><i></i></span></div>';
+  function tabbar(on) {
+    var t = [['plan', 'Plan'], ['chat', 'Czat'], ['tasks', 'Zadania'], ['exp', 'Wydatki'], ['kids', 'Dzieci']];
+    return '<nav class="tabbar">' + t.map(function (x) {
+      return '<button data-a="tab-' + x[0] + '" class="' + (x[0] === on ? 'on' : '') + '">' + x[1] + '</button>';
+    }).join('') + '</nav>';
+  }
+  function week(cls, sel, gone) {
+    var d = [18, 19, 20, 21, 22, 23, 24];
+    return d.map(function (n) {
+      var c = 'wd ' + (cls || '') + ' ' + (n < 22 ? 'me' : 'dad');
+      if (n === 18) c += ' today';
+      if (n === sel) c += ' sel';
+      if (n === gone) c += ' gone';
+      return '<span class="' + c + '">' + n + '</span>';
+    }).join('');
+  }
+  var MSG = 'Szkoła przesunęła koncert na piątek. Odbierzesz Alę o 16:30?';
+  var T1 = 'Zawieź skrzypce Zosi do lutnika';
+  var T2 = 'Koncert w piątek, skrzypce muszą wrócić na czas.';
+  var DOW = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'];
+
+  // ---------- screens ----------
+  var V = {};
+
+  V.home = function () {
+    var st = STEPS[state.i];
+    var days = [18, 19, 20, 21, 22, 23, 24].map(function (n) {
+      return '<span class="dayc ' + (n < 22 ? 'me' : 'dad') + (n === 18 ? ' on' : '') + '" style="' + (n === (state.i > 2 ? 22 : 21) ? 'box-shadow:inset 0 0 0 2px var(--hot)' : '') + '">' + n + '</span>';
+    }).join('');
+    return '<div class="blob" style="top:-90px;right:-110px;width:320px;height:280px;opacity:.55;background:radial-gradient(circle,#f7b49a,#f3a7a2 40%,transparent 70%)"></div>' +
+      SB + '<div class="pad">' +
+      '<div class="top"><span class="logo">Razem<sup>®</sup></span><button class="ibtn out" data-a="bell" aria-label="Powiadomienia">' + ic('bell') + (st.banner ? '<span class="pip"></span>' : '') + '</button></div>' +
+      '<p class="sm mut mt6">Poniedziałek, 18 grudnia</p>' +
+      '<h1 class="h1 mt4">Wasz <em>tydzień</em></h1>' +
+      '<button class="card mt16" data-a="plan" style="display:block;width:100%;padding:16px;border-radius:26px;background:radial-gradient(80% 90% at 100% 0%,rgba(134,163,238,.35),transparent 70%),var(--white)">' +
+      '<div class="flex between"><span class="h3">Plan</span><span class="sm mut">pn 18.12</span></div>' +
+      '<div class="mt10" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">' + days + '</div>' +
+      '<div class="flex between mt10 sm"><span>' + (state.i > 2 ? 'Pt · Koncert Zosi 17:30' : 'Czw · Koncert Zosi 18:00') + '</span><span class="flex g6 xs mut"><span class="dot me"></span>mama <span class="dot dad"></span>tata</span></div>' +
+      '</button>' +
+      '<div class="wallet">' +
+      '<button class="wal" data-a="w-chat" style="background:#ef8d6c"><div class="flex between"><span class="h3">Czat</span><span class="sm b">' + (st.banner ? '1 nowa' : 'brak nowych') + '</span></div></button>' +
+      '<button class="wal" data-a="w-tasks" style="background:#f6b393"><div class="flex between"><span class="h3">Zadania</span><span class="sm b">2 otwarte</span></div></button>' +
+      '<button class="wal" data-a="w-exp" style="background:var(--dad)"><div class="flex between"><span class="h3">Wydatki</span><span class="sm b">Do oddania tacie: ' + (st.accepted ? '120' : '0') + ' zł</span></div></button>' +
+      '<button class="wal" data-a="w-kids" style="background:#f2e4d5;text-align:left"><div class="flex between"><span class="h3">Dzieci</span><span class="avs"><span class="av s zo">Z</span><span class="av s ha">A</span></span></div><p class="sm mt6 mut">' + (st.banner === 'pics' ? '5 nowych zdjęć od taty' : 'Zosia i Ala · dziś u mamy') + '</p></button>' +
+      '</div></div><div class="homebar"></div>';
+  };
+
+  V.plan = function () {
+    var body;
+    if (state.month) {
+      var cells = DOW.map(function (d) { return '<span class="h">' + d + '</span>'; }).join('');
+      for (var k = 0; k < 4; k++) cells += '<span></span>';
+      for (var n = 1; n <= 31; n++) {
+        var dow = (n + 3) % 7; // 1 Dec is a Friday (index 4)
+        var c = 'wd ' + (dow < 4 ? 'me' : 'dad');
+        if (n === 18) c += ' today';
+        if (n === 21) c += ' sel';
+        cells += '<span class="' + c + '">' + n + '</span>';
+      }
+      body = '<div class="mgrid mt14">' + cells + '</div>';
+    } else {
+      body = '<div class="mt14" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">' +
+        DOW.map(function (d) { return '<span class="xs mut">' + d + '</span>'; }).join('') + week('', 21) + '</div>';
+    }
+    return SB + '<div class="pad">' +
+      '<div class="top"><h1 class="h2">Grudzień</h1><div class="seg" style="width:190px"><button data-a="wk" class="' + (state.month ? '' : 'on') + '">Tydzień</button><button data-a="mo" class="' + (state.month ? 'on' : '') + '">Miesiąc</button></div></div>' +
+      body +
+      '<div class="flex g12 xs mt8"><span class="flex g6"><span class="dot me"></span>u mamy</span><span class="flex g6"><span class="dot dad"></span>u taty</span></div>' +
+      '<div class="card paper mt14" style="padding:16px 18px;background:radial-gradient(70% 60% at 100% 100%,rgba(243,154,108,.35),transparent 70%),var(--paper-2)">' +
+      '<div class="flex between"><span class="sm mut">Czw, 21 grudnia</span><span class="chip soft" style="min-height:28px;background:var(--white)">' + ic('music', 'sm') + 'Zosia</span></div>' +
+      '<p class="serif mt8" style="font-size:46px;line-height:.9">18:00</p>' +
+      '<p class="h3 mt8">Koncert świąteczny</p><p class="sm mut">Szkoła muzyczna, sala kameralna</p>' +
+      '</div></div>' +
+      '<div style="position:absolute;right:16px;bottom:90px;z-index:21" class="flex g8">' +
+      '<button class="btn white sm" data-a="propose" style="box-shadow:0 10px 24px -14px rgba(22,20,18,.5)">' + ic('swap', 'sm') + 'Zaproponuj zmianę</button>' +
+      '<button class="ibtn dark" data-a="add" style="width:48px;height:48px" aria-label="Dodaj">' + ic('plus') + '</button></div>' +
+      tabbar('plan');
+  };
+
+  V.form = function () {
+    return SB + '<div class="pad">' +
+      '<div class="bar"><button class="ibtn" data-a="back">' + ic('back') + '</button><span class="b">Zaproponuj zmianę</span><span></span></div>' +
+      '<div class="field mt10"><p class="xs mut">Wydarzenie</p><p class="b mt2">Koncert świąteczny Zosi</p></div>' +
+      '<div class="mt8" style="display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center">' +
+      '<div class="field"><p class="xs mut">Było</p><p class="b mt2 strike">czw 21.12</p><p class="sm mut">18:00</p></div>' + ic('arrow') +
+      '<div class="field" style="box-shadow:inset 0 0 0 1.5px var(--ink)"><p class="xs mut">Nowy termin</p><p class="b mt2">pt 22.12</p><p class="sm">17:30</p></div></div>' +
+      '<div class="mt14" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">' + week('sm2', 22, 21) + '</div>' +
+      '<p class="xs mut mt6">W piątek dziewczynki są u taty od 16:30</p>' +
+      '<p class="sm b mt14">Kto odbiera Alę ze szkoły?</p>' +
+      '<div class="flex g6 mt8"><span class="chip"><span class="av s me" style="margin-left:-8px">I</span>Ja</span><span class="chip dark"><span class="av s dad" style="margin-left:-8px">A</span>Tata</span></div>' +
+      '<div class="field mt12 flex g8" style="padding:8px 8px 8px 16px"><div class="grow"><p class="xs mut">Wiadomość do taty</p><p class="mt2 sm" id="typ" style="min-height:38px">' + (state.typed ? MSG : '') + '<span class="caret"></span></p></div><button class="ibtn dark" data-a="send" aria-label="Wyślij" style="width:40px;height:40px">' + ic('send', 'sm') + '</button></div>' +
+      '</div><div class="homebar"></div>';
+  };
+
+  function chatHead(active) {
+    var t = ['Koncert', 'Skrzypce', 'Wydatki', 'Szkoła'];
+    return '<div class="top"><span class="flex g4"><button class="ibtn" data-a="home" style="margin-left:-10px" aria-label="Ekran główny">' + ic('back') + '</button><h1 class="h1">Czat</h1></span><span class="flex g8"><span class="sm mut">Tata</span><span class="av m dad">A</span></span></div>' +
+      '<div class="tabs mt8">' + t.map(function (x) {
+        return '<button class="chip ' + (x === active ? 'dark' : '') + '" data-a="thr">' + x + (x === 'Skrzypce' && active === 'Koncert' ? ' ·1' : '') + '</button>';
+      }).join('') + '</div>';
+  }
+
+  V.chat1 = function () {
+    var r = state.reply;
+    return SB + '<div class="pad">' + chatHead('Koncert') +
+      '<div class="msgs mt18"><p class="stamp">Dziś, 13:48</p>' +
+      '<div class="msg me" style="max-width:92%"><div class="card paper" style="padding:16px 18px;border-radius:22px;border-bottom-right-radius:8px">' +
+      '<p class="xs mut">Zmiana terminu</p><p class="b mt4">Koncert Zosi · pt 22.12, 17:30</p><p class="sm mut">było: czw 21.12, 18:00</p>' +
+      '<p class="sm mt10">Szkoła przesunęła koncert na piątek.</p>' +
+      '<div class="hr mt10"></div><p class="sm b mt10">Odbiór Ali ze szkoły · pt 16:30 · Tata</p></div>' +
+      '<span class="xs mut">' + (r ? 'Przeczytane 13:51' : 'Wysłane') + '</span></div>' +
+      (r ? '<div class="sysc"><span class="tick">' + ic('check', 'sm') + '</span><div><p class="b">Tata zaakceptował</p><p class="sm mut">Odbierze Alę w pt o 16:30. Dodane do planu.</p></div></div>'
+        : '<div class="sysc" style="opacity:.8"><span class="tick" style="background:var(--paper-2)">' + ic('clock', 'sm') + '</span><div class="grow"><p class="b">Czeka na tatę</p><p class="sm mut">Tata może zaakceptować albo odrzucić</p></div><span class="flex g6"><span class="st ok">' + ic('check', 'sm') + '</span><span class="st wait">' + ic('plus', 'sm').replace('class="ic sm"', 'class="ic sm" style="transform:rotate(45deg)"') + '</span></span></div>') +
+      '</div></div>' +
+      '<div style="position:absolute;left:16px;right:16px;bottom:90px;z-index:20"><div class="composer"><span class="ph">Napisz w wątku</span><span class="ibtn dark">' + ic('up') + '</span></div></div>' +
+      tabbar('chat');
+  };
+
+  V.taskNew = function () {
+    return SB + '<div class="pad">' +
+      '<div class="bar"><button class="ibtn" data-a="back">' + ic('back') + '</button><span class="b">Nowe zadanie</span><span></span></div>' +
+      '<div class="field mt10"><p class="xs mut">Co trzeba zrobić</p><p class="b mt2" id="typ1" style="min-height:21px">' + (state.typed ? T1 : '<span class="caret"></span>') + '</p></div>' +
+      '<p class="sm b mt14">Kto?</p>' +
+      '<div class="flex g6 mt8"><span class="chip"><span class="av s me" style="margin-left:-8px">I</span>Ja</span><span class="chip dark"><span class="av s dad" style="margin-left:-8px">A</span>Tata</span></div>' +
+      '<div class="flex g8 mt12"><div class="field grow"><p class="xs mut">Termin</p><p class="mt2">czw 21.12</p></div><div class="field grow"><p class="xs mut">Do godziny</p><p class="mt2">18:00</p></div></div>' +
+      '<div class="field mt8"><p class="xs mut">Notatka</p><p class="mt2 sm" id="typ2" style="min-height:38px">' + (state.typed ? T2 : '') + '</p></div>' +
+      '</div><div style="position:absolute;left:16px;right:16px;bottom:90px;z-index:20"><button class="btn dark block" data-a="addTask">Dodaj zadanie</button></div>' +
+      tabbar('tasks');
+  };
+
+  V.task = function () {
+    return '<div class="blob" style="top:-60px;right:-120px;width:300px;height:280px;opacity:.4;background:radial-gradient(circle,var(--dad),#c9d6fb 40%,transparent 70%)"></div>' +
+      SB + '<div class="pad">' +
+      '<div class="bar"><button class="ibtn" data-a="back">' + ic('back') + '</button><span class="sm">Zadanie</span><span class="ibtn">' + ic('more') + '</span></div>' +
+      '<p class="h2 mt10" style="font-size:30px">Zawieź skrzypce Zosi <em>do lutnika</em></p>' +
+      '<div class="flex g8 mt12"><span class="chip">' + ic('clock', 'sm') + 'czw 21.12, do 18:00</span><span class="chip"><span class="av s dad" style="margin-left:-8px">A</span>Tata</span></div>' +
+      '<div class="card white mt18" style="padding:18px 20px">' +
+      '<div class="step"><span class="cb on round">' + ic('check', 'sm') + '</span><span class="grow">Dodane przez Ciebie</span><span class="xs mut">teraz</span></div><i class="stepl"></i>' +
+      '<div class="step"><span class="cb round" style="border-color:var(--dad);background:var(--dad-soft)"></span><span class="grow">Czeka, aż tata przyjmie</span><span class="xs mut">teraz</span></div><i class="stepl"></i>' +
+      '<div class="step mut"><span class="cb round mutedb"></span><span class="grow">Skrzypce u lutnika</span><span class="xs mut">czw</span></div><i class="stepl"></i>' +
+      '<div class="step mut"><span class="cb round mutedb"></span><span class="grow">Odebrane na koncert</span><span class="xs">pt</span></div></div>' +
+      '<p class="sm mut mt16">Zabrać</p><div class="col g10 mt8">' +
+      '<div class="flex g10"><span class="cb on">' + ic('check', 'sm') + '</span>Skrzypce w futerale</div>' +
+      '<div class="flex g10"><span class="cb on">' + ic('check', 'sm') + '</span>Smyczek i kalafonia</div></div></div>' +
+      tabbar('tasks');
+  };
+
+  V.exp = function () {
+    var acc = STEPS[state.i].accepted;
+    function row(a, name, who, amt, ok) {
+      return '<button class="tr" data-a="' + a + '"><span><span class="b">' + name + '</span><br><span class="xs mut">' + who + '</span></span><span class="amt">' + amt + '</span><span class="st ' + (ok ? 'ok' : 'wait') + '" aria-label="' + (ok ? 'rozliczone' : 'do rozliczenia') + '">' + ic(ok ? 'check' : 'clock', 'sm') + '</span></button>';
+    }
+    return SB + '<div class="pad">' +
+      '<div class="top"><h1 class="h1" style="font-size:36px">Wydatki</h1><button class="btn dark sm" data-a="addExp">' + ic('plus', 'sm') + 'Dodaj</button></div>' +
+      '<div class="flex between mt8"><span class="sm mut">Grudzień</span><span class="chip ' + (acc ? 'wait' : 'soft') + '">Do oddania tacie: ' + (acc ? '120' : '0') + ' zł</span></div>' +
+      '<div class="seg mt14"><button data-a="cur" class="' + (state.costs === 'cur' ? 'on' : '') + '">Bieżące</button><button data-a="fix" class="' + (state.costs === 'fix' ? 'on' : '') + '">Stałe</button></div>' +
+      (state.costs === 'fix'
+        ? '<div class="tbl mt12"><div class="tr th"><span>Koszt stały</span><span>Co miesiąc</span><span></span></div>' +
+          row('x', 'Basen', 'Zosia · 50/50', '180 zł', true) + row('x', 'Angielski', 'Zosia · 50/50', '320 zł', true) + row('x', 'Obiady', 'Ala · 50/50', '210 zł', true) + '</div>'
+        : '<div class="tbl mt12"><div class="tr th"><span>Wydatek</span><span>Kwota</span><span></span></div>' +
+          row('row', 'Naprawa skrzypiec', 'Tata · 20.12 · 50/50 · paragon', '240 zł', false) +
+          row('x', 'Buty zimowe, Zosia', 'Ty · 12.12 · 50/50', '260 zł', true) +
+          row('x', 'Wycieczka, Ala', 'Tata · 08.12 · 50/50', '90 zł', true) + '</div>' +
+          '<div class="flex g12 xs mut mt10"><span class="flex g6"><span class="st ok" style="width:20px;height:20px">' + ic('check', 'sm') + '</span>rozliczone</span><span class="flex g6"><span class="st wait" style="width:20px;height:20px">' + ic('clock', 'sm') + '</span>do rozliczenia</span></div>') +
+      '</div>' +
+      '<div style="position:absolute;left:16px;right:16px;bottom:90px;z-index:20"><button class="btn white block" data-a="pdf">' + ic('down', 'sm') + 'Rozliczenie za grudzień, PDF</button></div>' +
+      tabbar('exp');
+  };
+
+  V.expd = function () {
+    return '<div class="blob" style="top:200px;right:-120px;width:300px;height:300px;opacity:.5;background:radial-gradient(circle,#f39a6c,#f3a7a2 40%,transparent 70%)"></div>' +
+      SB + '<div class="pad">' +
+      '<div class="bar"><button class="ibtn" data-a="back">' + ic('back') + '</button><span class="sm">Wydatek</span><span class="ibtn">' + ic('more') + '</span></div>' +
+      '<span class="chip mt6"><span class="av s dad" style="margin-left:-8px">A</span>Tata dodał wydatek · dziś</span>' +
+      '<p class="h1 mt12" style="font-size:36px">Naprawa skrzypiec, <em>po połowie.</em></p>' +
+      '<p class="serif mt10" style="font-size:72px;line-height:.9">240<span style="font-size:26px;vertical-align:top"> zł</span></p>' +
+      '<div class="split mt14"><div style="background:var(--me)"><p class="xs">Ty · 50%</p><p class="h3">120 zł</p></div><div style="background:var(--dad);text-align:right"><p class="xs">Tata · 50%</p><p class="h3">120 zł</p></div></div>' +
+      '<div class="flex g12 mt8 card white" style="padding:12px 16px;border-radius:20px">' + ic('receipt') + '<div class="grow"><p class="b sm">Paragon</p><p class="xs mut">Pracownia lutnicza · 20.12</p></div><span class="link">Zobacz</span></div>' +
+      '<div class="card paper mt8" style="padding:16px 18px"><p class="h3">Akceptujesz?</p><p class="sm mut mt4">Po akceptacji do oddania tacie: 120 zł. Saldo zaktualizuje się u was obojga.</p></div>' +
+      '</div><div style="position:absolute;left:16px;right:16px;bottom:24px;z-index:20" class="btnrow"><button class="btn dark" data-a="accept">Akceptuję</button><button class="btn white" data-a="other">Inny podział</button></div><div class="homebar"></div>';
+  };
+
+  V.chat2 = function () {
+    var calm = false;
+    var dr = state.draft;
+    var draft = '<span class="flag">Znowu</span> w ostatniej chwili. <span class="flag">Zawsze</span> <span class="flag">wszystkiego</span> muszę pilnować sama.';
+    return SB + '<div class="pad">' + chatHead('Skrzypce') +
+      '<div class="msgs mt16"><p class="stamp">Dziś, 17:12</p>' +
+      '<div class="msg dad"><div class="bub">Nie zdążę dziś odebrać skrzypiec od lutnika, odbiorę je jutro rano.</div></div>' +
+      (calm ? '<div class="msg me"><div class="bub">Okej, dzięki, że dajesz znać. Napisz proszę, jak odbierzesz. Koncert jest w piątek, więc ważne, żeby skrzypce zdążyły wrócić.</div><span class="xs mut">Wysłane</span></div>'
+        : (dr ? '<div class="msg me"><span class="xs mut">Szkic</span><div class="bub" style="background:transparent;border:1.5px dashed var(--ink)">' + draft + '</div></div>' : '<div class="msg me"><span class="xs mut">Ida pisze…</span><span class="typing" style="background:var(--paper-2);border-radius:22px 22px 8px 22px"><i></i><i></i><i></i></span></div>')) +
+      '</div></div>' +
+      '<div style="position:absolute;left:16px;right:16px;bottom:90px;z-index:20"><div class="composer"><span class="ph">' + (calm || !dr ? 'Napisz w wątku' : '<span style="color:var(--ink)">Znowu w ostatniej chwili…</span>') + '</span><button class="ibtn dark" data-a="sendDraft" aria-label="Wyślij">' + ic('up') + '</button></div></div>' +
+      tabbar('chat');
+  };
+
+  V.tone = function () {
+    state.draft = true;
+    return V.chat2() + '<div class="dim"></div><div class="sheet">' +
+      '<div class="blob" style="top:-80px;left:10%;width:300px;height:200px;opacity:.35;background:radial-gradient(circle,var(--hot),transparent 70%)"></div>' +
+      '<div style="position:relative"><span class="grab"></span>' +
+      '<span class="chip" style="background:var(--white);border-color:transparent">' + ic('spark', 'sm') + 'Filtr tonu</span>' +
+      '<p class="h2 mt14">Ta wiadomość może zabrzmieć <em>ostro.</em></p>' +
+      '<p class="mut mt8">Chcesz ją napisać spokojniej?</p>' +
+      '<div class="card white mt14" style="padding:16px 18px;border-radius:22px"><p class="xs mut">Spokojniejsza wersja</p><p class="mt6">Okej, dzięki, że dajesz znać. Napisz proszę, jak odbierzesz. Koncert jest w piątek, więc ważne, żeby skrzypce zdążyły wrócić.</p></div>' +
+      '<div class="btnrow mt16"><button class="btn dark" data-a="useCalm">Użyj tej wersji</button><button class="btn" data-a="own">Popraw sama</button></div>' +
+      '<p class="mt14" style="text-align:center"><button class="link" data-a="asis">Wyślij bez zmian</button></p></div></div>';
+  };
+
+  V.kids = function () {
+    var z = state.kid === 'z';
+    var albums = [['album', 'music', 'Koncert', 'radial-gradient(circle at 30% 30%,#f7b49a,#f3a7a2 60%)', '5'], ['x', 'sun', 'Wakacje', 'radial-gradient(circle at 30% 30%,#ffd8a1,#f6b393 70%)'], ['x', 'book', 'Szkoła', 'radial-gradient(circle at 30% 30%,#dbe4fb,#9fb6f3 70%)'], ['x', 'gift', 'Urodziny', 'radial-gradient(circle at 30% 30%,#f6cfe0,#f7a3c4 70%)']];
+    return '<div class="blob" style="top:-60px;left:-60px;width:320px;height:280px;opacity:.55;background:radial-gradient(circle,#ffd0a6,#f6a27a 40%,transparent 70%)"></div>' +
+      SB + '<div class="pad">' +
+      '<div class="top"><div class="flex g8"><button class="av l zo ' + (z ? 'on' : 'off') + '" data-a="kz">Z</button><button class="av l ha ' + (z ? 'off' : 'on') + '" data-a="kh">A</button></div><span class="ibtn out">' + ic('edit') + '</span></div>' +
+      '<h1 class="h1 mt14" style="font-size:44px">' + (z ? 'Zosia' : 'Ala') + '</h1>' +
+      '<p class="mut mt4">' + (z ? '10 lat · klasa 4A · dziś u mamy' : '8 lat · klasa 2B · dziś u mamy') + '</p>' +
+      '<div class="mt14" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+      (z ? '<div class="info"><p class="xs mut">Wychowawczyni</p><p class="b mt4">p. Zawilska</p></div><div class="info"><p class="xs mut">Szkoła muzyczna</p><p class="b mt4">skrzypce, wt i czw</p></div><div class="info"><p class="xs mut">PESEL</p><p class="b mt4">16242108675</p></div><div class="info"><p class="xs mut">Rozmiar buta</p><p class="b mt4">35</p></div>'
+        : '<div class="info"><p class="xs mut">Wychowawczyni</p><p class="b mt4">p. Nowińska</p></div><div class="info"><p class="xs mut">Angielski</p><p class="b mt4">grupa 5.2 Early Stage</p></div><div class="info"><p class="xs mut">PESEL</p><p class="b mt4">19212508675</p></div><div class="info"><p class="xs mut">Rozmiar buta</p><p class="b mt4">31</p></div>') +
+      '</div>' +
+      '<div class="flex between mt18"><span class="h3">Albumy</span><span class="sm mut">Wszystkie</span></div>' +
+      '<div class="albums mt10">' + albums.map(function (a) {
+        return '<button class="alb" data-a="' + (z ? a[0] : 'x') + '"><span class="ico" style="background:' + a[3] + '">' + ic(a[1]) + '</span>' + a[2] + (a[4] && z ? '<span class="badge">' + a[4] + '</span>' : '') + '</button>';
+      }).join('') + '</div>' +
+      '</div>' + tabbar('kids');
+  };
+
+  V.gallery = function () {
+    var ph = ['p6', 'p1', 'p3', 'p2', 'p4'].map(function (p, n) {
+      return '<div class="photo ' + p + '" style="' + (n === 0 ? 'grid-column:span 2;height:170px' : 'height:120px') + '">' + (n === 0 ? '<span class="ptag">Nowe od taty</span>' : '') + '</div>';
+    }).join('');
+    return SB + '<div class="pad">' +
+      '<div class="bar"><button class="ibtn" data-a="home">' + ic('back') + '</button><span class="sm">Album Zosi</span><span class="ibtn">' + ic('plus') + '</span></div>' +
+      '<h1 class="h1 mt8" style="font-size:36px">Koncert <em>świąteczny</em></h1>' +
+      '<p class="sm mut mt6">pt 22.12 · 5 nowych zdjęć od taty</p>' +
+      '<div class="mt14" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' + ph + '</div>' +
+      '</div>' + tabbar('kids');
+  };
+
+  // ---------- render ----------
+  function render() {
+    if (mode === 'free') return renderFree();
+    var st = STEPS[state.i];
+    var html = V[st.v]();
+    if (st.toast) html += '<div class="toast">' + st.toast + '</div>';
+    if (st.banner && state.bell) html += banner(st.banner);
+    var vw = paint(html, st.v);
+    var tg = st.banner && !state.bell ? 'bell' : st.t;
+    if (tg) {
+      var el = vw.querySelector('[data-a="' + tg + '"]');
+      var wait = ((st.v === 'form' || st.v === 'taskNew') && !state.typed) || (st.v === 'chat1' && !state.reply) || (st.v === 'chat2' && !state.draft);
+      if (el && !wait) later(function () {
+        var r = el.getBoundingClientRect(), b = scr.getBoundingClientRect();
+        var dn = r.top - b.top > 90;
+        var p = document.createElement('div');
+        p.className = 'ptr ' + (dn ? 'dn' : 'up');
+        p.innerHTML = ic('arrow');
+        p.style.left = Math.min(Math.max(r.left - b.left + r.width / 2, 30), b.width - 30) + 'px';
+        p.style.top = (dn ? r.top - b.top : r.bottom - b.top) + 'px';
+        if (vw.isConnected) vw.appendChild(p);
+      }, 330);
+    }
+    guide();
+  }
+
+  function banner(kind) {
+    var b = {
+      conf: ['A', 'dad', 'Tata · wątek Koncert', 'Odpowiedź na zmianę terminu'],
+      task: ['R', 'me', 'Razem · przypomnienie', 'Skrzypce Zosi muszą trafić do lutnika przed koncertem'],
+      exp: ['A', 'dad', 'Tata dodał wydatek', 'Naprawa skrzypiec, 240 zł · paragon'],
+      msg: ['A', 'dad', 'Tata · wątek Skrzypce', 'Nie zdążę dziś odebrać skrzypiec…'],
+      pics: ['A', 'dad', 'Tata dodał 5 zdjęć', 'Album Zosi: Koncert świąteczny']
+    }[kind];
+    return '<button class="banner" data-a="banner"><span class="av m ' + b[1] + '">' + b[0] + '</span><span class="grow"><span class="b sm">' + b[2] + '</span><br><span class="xs mut">' + b[3] + '</span></span><span class="xs mut">teraz</span></button>';
+  }
+
+  function guide() {
+    var st = STEPS[state.i];
+    var last = !st.t;
+    document.getElementById('prog').innerHTML = STAGES.map(function (s, n) {
+      var c = n < st.s || (last && n === st.s) ? 'done' : n === st.s ? 'now' : '';
+      return '<button class="' + c + '" data-stage="' + n + '"><i></i>' + (n + 1) + '. ' + s.name + '</button>';
+    }).join('');
+    document.getElementById('capN').textContent = 'Etap ' + (st.s + 1) + ' z 6 · ' + STAGES[st.s].name;
+    document.getElementById('capQ').textContent = '„' + STAGES[st.s].q + '”';
+    document.querySelector('#capH span').textContent = st.banner && !state.bell ? 'Wracamy na ekran główny. Przy dzwonku pojawiła się kropka, kliknij go.' : st.h;
+    document.querySelector('#capH b').textContent = last ? '✓' : '→';
+    document.getElementById('restart').classList.toggle('dark', last);
+    document.getElementById('embHint').textContent = document.querySelector('#capH span').textContent;
+  }
+
+  // Re-render in place, without the screen transition.
+  function quiet() { still = true; render(); still = false; }
+
+  // Swap screens: the new view fades in over the old one, so nothing flashes.
+  var still = false;
+  function paint(html, cls) {
+    var olds = [].slice.call(scr.querySelectorAll('.view'));
+    var v = document.createElement('div');
+    v.className = 'view ' + cls;
+    v.innerHTML = html;
+    if (still || !olds.length) {
+      olds.forEach(function (o) { o.remove(); });
+      if (still) v.style.animation = 'none';
+    } else {
+      olds.forEach(function (o) {
+        o.style.pointerEvents = 'none';
+        [].forEach.call(o.querySelectorAll('[id]'), function (e) { e.removeAttribute('id'); });
+        setTimeout(function () { o.remove(); }, 300);
+      });
+    }
+    scr.appendChild(v);
+    return v;
+  }
+
+  // Wallet peek: a card on the home screen slides open with a short preview.
+  function peekRows(k) {
+    if (mode === 'free') {
+      if (k === 'chat') return ['Koncert', 'Skrzypce'].map(function (t) { var m = F.threads[t][F.threads[t].length - 1]; return [t, (m.d ? 'Tata: ' : 'Ty: ') + m.t]; });
+      if (k === 'tasks') return F.tasks.filter(function (t) { return !t.done; }).slice(0, 3).map(function (t) { return [t.t, t.who + (t.due ? ' · ' + t.due : '')]; });
+      if (k === 'exp') return F.exps.slice(0, 2).map(function (e) { return [e.n, e.a + ' zł · ' + (e.ok ? 'rozliczone' : 'do rozliczenia')]; });
+    } else {
+      if (k === 'chat') return [['Koncert', state.i > 4 ? 'Tata zaakceptował zmianę terminu' : 'Tata: Tak, będę o 17:45.'], state.i > 10 ? ['Skrzypce', 'Tata: Nie zdążę dziś odebrać skrzypiec…'] : ['Szkoła', 'Tata: Dzięki!']];
+      if (k === 'tasks') return state.i > 6 ? [['Zawieź skrzypce Zosi do lutnika', 'Tata · czw 21.12'], ['Kup białą bluzkę na koncert', 'Ty · śr 20.12']] : [['Kup białą bluzkę na koncert', 'Ty · śr 20.12'], ['Zapisz Alę na półkolonie', 'Ty · do 10.01']];
+      if (k === 'exp') return [['Naprawa skrzypiec', '240 zł · ' + (STEPS[state.i].accepted ? 'zaakceptowane' : 'do rozliczenia')], ['Buty zimowe, Zosia', '260 zł · rozliczone']];
+    }
+    return [['Zosia', 'koncert, pt 22.12'], ['Ala', 'wywiadówka, śr 20.12']];
+  }
+  function togglePeek(el, k) {
+    var open = el.querySelector('.peek');
+    [].forEach.call(scr.querySelectorAll('.peek'), function (x) { x.remove(); });
+    if (open) return;
+    el.insertAdjacentHTML('beforeend', '<div class="peek">' + peekRows(k).map(function (r) {
+      return '<p><span class="b">' + esc(r[0]) + '</span><span class="mut-d">' + esc(r[1]) + '</span></p>';
+    }).join('') + (mode === 'free' ? '<span class="link" data-a="open-' + k + '">Otwórz</span>' : '') + '</div>');
+  }
+
+  function nudge() {
+    var h = document.getElementById('capH');
+    h.classList.remove('nudge'); void h.offsetWidth; h.classList.add('nudge');
+  }
+
+  // Types texts into elements one after another, then shows the pointer.
+  function typeOut(list) {
+    state.typed = false;
+    var k = 0, n = 0;
+    (function tick() {
+      var el = document.getElementById(list[k][0]);
+      if (!el) return;
+      n++;
+      el.innerHTML = list[k][1].slice(0, n) + '<span class="caret"></span>';
+      if (n >= list[k][1].length) {
+        if (k === list.length - 1) { later(function () { state.typed = true; quiet(); }, 300); return; }
+        el.textContent = list[k][1]; k++; n = 0;
+      }
+      later(tick, 45);
+    })();
+  }
+
+  function go(i) {
+    timers.forEach(clearTimeout); timers = [];
+    state.i = i;
+    state.reply = false;
+    state.draft = false;
+    state.bell = false;
+    render();
+    if (STEPS[i].v === 'form') typeOut([['typ', MSG]]);
+    if (STEPS[i].v === 'taskNew') typeOut([['typ1', T1], ['typ2', T2]]);
+    if (STEPS[i].v === 'chat1') later(function () { state.reply = true; quiet(); }, 2000);
+    if (STEPS[i].v === 'chat2') later(function () { state.draft = true; quiet(); }, 2200);
+  }
+
+  // ================= Free mode: every basic function clickable =================
+  var mode = 'path';
+  var F;
+
+  function freeReset() {
+    F = {
+      v: 'home', back: 'home', week: true, day: 18, moved: false, thread: 'Koncert', tone: null, typing: false,
+      threads: {
+        Koncert: [{ d: 1, t: 'Pamiętasz, że w czwartek jest koncert Zosi?' }, { d: 0, t: 'Tak, będę o 17:45.' }],
+        Skrzypce: [{ d: 1, t: 'Nie zdążę dziś odebrać skrzypiec od lutnika, odbiorę je jutro rano.' }],
+        Wydatki: [{ d: 1, t: 'Dodałem paragon za naprawę skrzypiec.' }],
+        Szkoła: [{ d: 0, t: 'Zgoda na wycieczkę Ali podpisana.' }, { d: 1, t: 'Dzięki!' }]
+      },
+      tasks: [
+        { t: 'Kup białą bluzkę na koncert', who: 'Ty', due: 'śr 20.12', done: false },
+        { t: 'Zapisz Alę na półkolonie', who: 'Ty', due: 'do 10.01', done: false },
+        { t: 'Zgoda na wycieczkę Ali', who: 'Tata', due: '', done: true }
+      ],
+      tWho: 'Tata',
+      exps: [
+        { n: 'Naprawa skrzypiec', who: 'Tata', d: '20.12', a: 240, ok: false, acc: false },
+        { n: 'Buty zimowe, Zosia', who: 'Ty', d: '12.12', a: 260, ok: true },
+        { n: 'Wycieczka, Ala', who: 'Tata', d: '08.12', a: 90, ok: true }
+      ],
+      costs: 'cur', open: 0, eSplit: 50,
+      kid: 'z', album: 0, extra: [0, 0, 0, 0],
+      notes: [{ t: 'Tata dodał wydatek', s: 'Naprawa skrzypiec, 240 zł', go: 'exp' }, { t: 'Tata · wątek Skrzypce', s: 'Nie zdążę dziś odebrać skrzypiec…', go: 'chat', th: 'Skrzypce' }],
+      bell: false, toast: ''
+    };
+  }
+
+  function esc(x) { return String(x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  function owe() {
+    var o = 0;
+    F.exps.forEach(function (e) { if (!e.ok && (e.acc || e.who === 'Ty')) o += e.who === 'Tata' ? e.a * (e.sh || 50) / 100 : -e.a * (100 - (e.sh || 50)) / 100; });
+    return Math.round(o);
+  }
+  function oweTxt() { var o = owe(); return o >= 0 ? 'Do oddania tacie: ' + o + ' zł' : 'Tata odda Ci: ' + (-o) + ' zł'; }
+
+  var EVENTS = {
+    18: [['16:00', 'Basen, Zosia']],
+    19: [['17:00', 'Angielski, Ala']],
+    20: [['15:00', 'Wywiadówka, klasa 2B']],
+    23: [['12:00', 'Urodziny babci']]
+  };
+  function dayEvents(n) {
+    var e = (EVENTS[n] || []).slice();
+    if (n === 21 && !F.moved) e.push(['18:00', 'Koncert świąteczny Zosi']);
+    if (n === 21) e.unshift(['do 18:00', 'Skrzypce do lutnika · Tata']);
+    if (n === 22 && F.moved) { e.push(['16:30', 'Tata odbiera Alę ze szkoły']); e.push(['17:30', 'Koncert świąteczny Zosi · nowy termin']); }
+    return e;
+  }
+
+  var FV = {};
+
+  FV.home = function () {
+    var days = [18, 19, 20, 21, 22, 23, 24].map(function (n) {
+      return '<span class="dayc ' + (n < 22 ? 'me' : 'dad') + (n === 18 ? ' on' : '') + '">' + n + '</span>';
+    }).join('');
+    var open = F.tasks.filter(function (t) { return !t.done; }).length;
+    return '<div class="blob" style="top:-90px;right:-110px;width:320px;height:280px;opacity:.55;background:radial-gradient(circle,#f7b49a,#f3a7a2 40%,transparent 70%)"></div>' +
+      SB + '<div class="pad">' +
+      '<div class="top"><span class="logo">Razem<sup>®</sup></span><button class="ibtn out" data-a="bell" aria-label="Powiadomienia">' + ic('bell') + (F.notes.length ? '<span class="pip"></span>' : '') + '</button></div>' +
+      '<p class="sm mut mt6">Poniedziałek, 18 grudnia</p><h1 class="h1 mt4">Wasz <em>tydzień</em></h1>' +
+      '<button class="card mt16" data-a="g-plan" style="display:block;width:100%;padding:16px;border-radius:26px;background:radial-gradient(80% 90% at 100% 0%,rgba(134,163,238,.35),transparent 70%),var(--white)">' +
+      '<div class="flex between"><span class="h3">Plan</span><span class="sm mut">pn 18.12</span></div>' +
+      '<div class="mt10" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">' + days + '</div>' +
+      '<div class="flex between mt10 sm"><span>' + (F.moved ? 'Pt · Koncert Zosi 17:30' : 'Czw · Koncert Zosi 18:00') + '</span><span class="flex g6 xs mut"><span class="dot me"></span>mama <span class="dot dad"></span>tata</span></div></button>' +
+      '<div class="wallet">' +
+      '<button class="wal" data-a="g-chat" style="background:#ef8d6c"><div class="flex between"><span class="h3">Czat</span><span class="sm b">4 wątki</span></div></button>' +
+      '<button class="wal" data-a="g-tasks" style="background:#f6b393"><div class="flex between"><span class="h3">Zadania</span><span class="sm b">' + open + ' otwarte</span></div></button>' +
+      '<button class="wal" data-a="g-exp" style="background:var(--dad)"><div class="flex between"><span class="h3">Wydatki</span><span class="sm b">' + oweTxt() + '</span></div></button>' +
+      '<button class="wal" data-a="g-kids" style="background:#f2e4d5;text-align:left"><div class="flex between"><span class="h3">Dzieci</span><span class="avs"><span class="av s zo">Z</span><span class="av s ha">A</span></span></div><p class="sm mt6 mut">Zosia i Ala · dziś u mamy</p></button>' +
+      '</div></div><div class="homebar"></div>' +
+      (F.bell ? '<div class="dim" data-a="nb"></div><div class="sheet"><span class="grab"></span><p class="h2">Powiadomienia</p><div class="col g8 mt14">' +
+        (F.notes.length ? F.notes.map(function (n, i) { return '<button class="sysc" data-a="note-' + i + '"><span class="av m dad">A</span><span class="grow"><span class="b sm">' + esc(n.t) + '</span><br><span class="xs mut">' + esc(n.s) + '</span></span></button>'; }).join('') : '<p class="mut">Nic nowego.</p>') +
+        '</div></div>' : '');
+  };
+
+  FV.plan = function () {
+    var cells;
+    if (!F.week) {
+      cells = DOW.map(function (d) { return '<span class="h">' + d + '</span>'; }).join('') + '<span></span><span></span><span></span><span></span>';
+      for (var n = 1; n <= 31; n++) cells += dayBtn(n, (n + 3) % 7 < 4);
+      cells = '<div class="mgrid mt14">' + cells + '</div>';
+    } else {
+      cells = '<div class="mt14" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">' + DOW.map(function (d) { return '<span class="xs mut">' + d + '</span>'; }).join('');
+      for (var m = 18; m <= 24; m++) cells += dayBtn(m, m < 22);
+      cells += '</div>';
+    }
+    var ev = dayEvents(F.day);
+    return SB + '<div class="pad">' +
+      '<div class="top"><span class="flex g4"><button class="ibtn" data-a="g-home" style="margin-left:-10px">' + ic('back') + '</button><h1 class="h2">Grudzień</h1></span><div class="seg" style="width:180px"><button data-a="wk" class="' + (F.week ? 'on' : '') + '">Tydzień</button><button data-a="mo" class="' + (F.week ? '' : 'on') + '">Miesiąc</button></div></div>' +
+      cells + '<div class="flex g12 xs mt8"><span class="flex g6"><span class="dot me"></span>u mamy</span><span class="flex g6"><span class="dot dad"></span>u taty</span></div>' +
+      '<p class="b mt14">' + F.day + ' grudnia</p><div class="col g6 mt8">' +
+      (ev.length ? ev.map(function (e) { return '<div class="card white" style="padding:12px 16px;border-radius:20px"><span class="b">' + e[0] + '</span> · ' + esc(e[1]) + '</div>'; }).join('') : '<p class="sm mut">Brak wydarzeń</p>') +
+      '</div></div>' +
+      '<div style="position:absolute;right:16px;bottom:90px;z-index:21" class="flex g8">' +
+      (F.moved ? '' : '<button class="btn white sm" data-a="g-form" style="box-shadow:0 10px 24px -14px rgba(22,20,18,.5)">' + ic('swap', 'sm') + 'Zaproponuj zmianę</button>') +
+      '<button class="ibtn dark" data-a="g-form" style="width:48px;height:48px" aria-label="Dodaj">' + ic('plus') + '</button></div>' + tabbar('plan');
+  };
+  function dayBtn(n, me) {
+    var c = 'wd ' + (me ? 'me' : 'dad') + (n === 18 ? ' today' : '') + (n === F.day ? ' sel' : '');
+    return '<button class="' + c + '" data-a="day-' + n + '">' + n + '</button>';
+  }
+
+  FV.form = function () {
+    return SB + '<div class="pad">' +
+      '<div class="bar"><button class="ibtn" data-a="g-plan">' + ic('back') + '</button><span class="b">Zaproponuj zmianę</span><span></span></div>' +
+      '<div class="field mt10"><p class="xs mut">Wydarzenie</p><p class="b mt2">Koncert świąteczny Zosi</p></div>' +
+      '<div class="mt8" style="display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center">' +
+      '<div class="field"><p class="xs mut">Było</p><p class="b mt2 strike">czw 21.12</p><p class="sm mut">18:00</p></div>' + ic('arrow') +
+      '<div class="field" style="box-shadow:inset 0 0 0 1.5px var(--ink)"><p class="xs mut">Nowy termin</p><p class="b mt2">pt 22.12</p><p class="sm">17:30</p></div></div>' +
+      '<p class="sm b mt14">Kto odbiera Alę ze szkoły?</p>' +
+      '<div class="flex g6 mt8"><button class="chip ' + (F.tWho === 'Ty' ? 'dark' : '') + '" data-a="who-Ty">Ja</button><button class="chip ' + (F.tWho === 'Tata' ? 'dark' : '') + '" data-a="who-Tata">Tata</button></div>' +
+      '<div class="field mt12 flex g8" style="padding:8px 8px 8px 16px"><div class="grow"><p class="xs mut">Wiadomość do taty</p><input id="fmsg" class="inp" value="Szkoła przesunęła koncert na piątek."></div><button class="ibtn dark" data-a="f-send" aria-label="Wyślij" style="width:40px;height:40px">' + ic('send', 'sm') + '</button></div>' +
+      '</div><div class="homebar"></div>';
+  };
+
+  FV.chat = function () {
+    var t = ['Koncert', 'Skrzypce', 'Wydatki', 'Szkoła'];
+    var msgs = F.threads[F.thread].map(function (m) {
+      if (m.card) return '<div class="msg me" style="max-width:92%"><div class="card paper" style="padding:14px 16px;border-radius:22px;border-bottom-right-radius:8px"><p class="xs mut">Zmiana terminu</p><p class="b mt4">Koncert Zosi · pt 22.12, 17:30</p><p class="sm mut">było: czw 21.12, 18:00</p><p class="sm mt8">' + esc(m.t) + '</p></div></div>' +
+        (m.ok ? '<div class="sysc"><span class="tick">' + ic('check', 'sm') + '</span><div><p class="b">Tata zaakceptował</p><p class="sm mut">' + esc(m.ok) + '</p></div></div>' : '<div class="sysc"><span class="tick" style="background:var(--paper-2)">' + ic('clock', 'sm') + '</span><p class="b">Czeka na tatę</p></div>');
+      return '<div class="msg ' + (m.d ? 'dad' : 'me') + '"><div class="bub">' + esc(m.t) + '</div></div>';
+    }).join('');
+    return SB + '<div class="pad">' +
+      '<div class="top"><span class="flex g4"><button class="ibtn" data-a="g-home" style="margin-left:-10px">' + ic('back') + '</button><h1 class="h1">Czat</h1></span><span class="flex g8"><span class="sm mut">Tata</span><span class="av m dad">A</span></span></div>' +
+      '<div class="tabs mt8">' + t.map(function (x) { return '<button class="chip ' + (x === F.thread ? 'dark' : '') + '" data-a="th-' + x + '">' + x + '</button>'; }).join('') + '</div>' +
+      '<div class="msgs mt14" id="msgs" style="max-height:470px;overflow:auto">' + msgs + (F.typing ? '<div class="msg dad"><span class="typing"><i></i><i></i><i></i></span></div>' : '') + '</div></div>' +
+      '<div style="position:absolute;left:16px;right:16px;bottom:90px;z-index:20"><div class="composer"><input id="cin" class="inp ph" placeholder="Napisz w wątku" value="' + esc(F.draft || '') + '"><button class="ibtn dark" data-a="c-send" aria-label="Wyślij">' + ic('up') + '</button></div></div>' +
+      tabbar('chat') +
+      (F.tone ? '<div class="dim"></div><div class="sheet"><div style="position:relative"><span class="grab"></span>' +
+        '<span class="chip" style="background:var(--white);border-color:transparent">' + ic('spark', 'sm') + 'Filtr tonu</span>' +
+        '<p class="h2 mt14">Ta wiadomość może zabrzmieć <em>ostro.</em></p><p class="mut mt8">Chcesz ją napisać spokojniej?</p>' +
+        '<div class="card white mt14" style="padding:16px 18px;border-radius:22px"><p class="xs mut">Spokojniejsza wersja</p><p class="mt6">' + esc(calmOf(F.tone)) + '</p></div>' +
+        '<div class="btnrow mt16"><button class="btn dark" data-a="t-calm">Użyj tej wersji</button><button class="btn" data-a="t-own">Popraw sama</button></div>' +
+        '<p class="mt14" style="text-align:center"><button class="link" data-a="t-asis">Wyślij bez zmian</button></p></div></div>' : '');
+  };
+
+  var HARSH = /(znowu|zawsze|nigdy|wszystkiego|ciągle|bez sensu|jak zwykle|!!)/i;
+  function calmOf(t) {
+    if (/znowu w ostatniej/i.test(t)) return 'Okej, dzięki, że dajesz znać. Napisz proszę, jak odbierzesz. Koncert jest w piątek, więc ważne, żeby skrzypce zdążyły wrócić.';
+    return 'Dzięki, że dajesz znać. Możemy spokojnie ustalić, jak to rozwiążemy?';
+  }
+
+  FV.tasks = function () {
+    return SB + '<div class="pad">' +
+      '<div class="top"><span class="flex g4"><button class="ibtn" data-a="g-home" style="margin-left:-10px">' + ic('back') + '</button><h1 class="h1">Zadania</h1></span><button class="btn dark sm" data-a="g-taskNew">' + ic('plus', 'sm') + 'Dodaj</button></div>' +
+      '<div class="col mt12">' + F.tasks.map(function (t, i) {
+        return '<button class="flex g12" data-a="tt-' + i + '" style="padding:14px 4px;border-bottom:1px solid var(--line);width:100%"><span class="cb round ' + (t.done ? 'on' : 'mutedb') + '">' + (t.done ? ic('check', 'sm') : '') + '</span><span class="grow"><span class="' + (t.done ? 'strike mut' : '') + '">' + esc(t.t) + '</span><br><span class="sm mut">' + esc(t.who) + (t.due ? ' · ' + esc(t.due) : '') + (t.note ? ' · ' + esc(t.note) : '') + '</span></span></button>';
+      }).join('') + '</div><p class="xs mut mt10">Kliknij zadanie, żeby oznaczyć je jako zrobione.</p></div>' + tabbar('tasks');
+  };
+
+  FV.taskNew = function () {
+    return SB + '<div class="pad">' +
+      '<div class="bar"><button class="ibtn" data-a="g-tasks">' + ic('back') + '</button><span class="b">Nowe zadanie</span><span></span></div>' +
+      '<div class="field mt10"><p class="xs mut">Co trzeba zrobić</p><input id="tt" class="inp b" placeholder="np. Zawieź skrzypce do lutnika"></div>' +
+      '<p class="sm b mt14">Kto?</p>' +
+      '<div class="flex g6 mt8"><button class="chip ' + (F.tWho === 'Ty' ? 'dark' : '') + '" data-a="who-Ty">Ja</button><button class="chip ' + (F.tWho === 'Tata' ? 'dark' : '') + '" data-a="who-Tata">Tata</button></div>' +
+      '<div class="field mt12"><p class="xs mut">Termin</p><input id="td" class="inp" placeholder="np. czw 21.12, do 18:00"></div>' +
+      '<div class="field mt8"><p class="xs mut">Notatka</p><input id="tn" class="inp" placeholder="opcjonalnie"></div>' +
+      '</div><div style="position:absolute;left:16px;right:16px;bottom:90px;z-index:20"><button class="btn dark block" data-a="t-add">Dodaj zadanie</button></div>' + tabbar('tasks');
+  };
+
+  FV.exp = function () {
+    function row(i, e) {
+      var st = e.ok ? 'ok' : 'wait';
+      return '<button class="tr" data-a="er-' + i + '"><span><span class="b">' + esc(e.n) + '</span><br><span class="xs mut">' + e.who + ' · ' + e.d + ' · ' + (e.sh || 50) + '/' + (100 - (e.sh || 50)) + '</span></span><span class="amt">' + e.a + ' zł</span><span class="st ' + st + '">' + ic(e.ok ? 'check' : 'clock', 'sm') + '</span></button>';
+    }
+    return SB + '<div class="pad">' +
+      '<div class="top"><span class="flex g4"><button class="ibtn" data-a="g-home" style="margin-left:-10px">' + ic('back') + '</button><h1 class="h1">Wydatki</h1></span><button class="btn dark sm" data-a="g-expNew">' + ic('plus', 'sm') + 'Dodaj</button></div>' +
+      '<div class="flex between mt8"><span class="sm mut">Grudzień</span><span class="chip ' + (owe() ? 'wait' : 'soft') + '">' + oweTxt() + '</span></div>' +
+      '<div class="seg mt14"><button data-a="cur" class="' + (F.costs === 'cur' ? 'on' : '') + '">Bieżące</button><button data-a="fix" class="' + (F.costs === 'fix' ? 'on' : '') + '">Stałe</button></div>' +
+      (F.costs === 'fix'
+        ? '<div class="tbl mt12"><div class="tr th"><span>Koszt stały</span><span>Co miesiąc</span><span></span></div>' + [['Basen', 'Zosia', 180], ['Angielski', 'Ala', 320], ['Obiady', 'Ala', 210]].map(function (c) { return '<div class="tr"><span><span class="b">' + c[0] + '</span><br><span class="xs mut">' + c[1] + ' · 50/50</span></span><span class="amt">' + c[2] + ' zł</span><span></span></div>'; }).join('') + '</div>'
+        : '<div class="tbl mt12" style="max-height:330px;overflow:auto"><div class="tr th"><span>Wydatek</span><span>Kwota</span><span></span></div>' + F.exps.map(function (e, i) { return row(i, e); }).join('') + '</div>') +
+      '</div><div style="position:absolute;left:16px;right:16px;bottom:90px;z-index:20"><button class="btn white block" data-a="pdf">' + ic('down', 'sm') + 'Rozliczenie za grudzień, PDF</button></div>' + tabbar('exp');
+  };
+
+  FV.expd = function () {
+    var e = F.exps[F.open], sh = e.sh || 50, mine = e.who === 'Ty';
+    var me = Math.round(e.a * (mine ? sh : 100 - sh) / 100), dad = e.a - me;
+    var act;
+    if (e.ok) act = '<div class="card paper mt8"><p class="h3">Rozliczone</p><p class="sm mut mt4">Saldo zaktualizowane u was obojga.</p></div>';
+    else if (mine) act = '<div class="card paper mt8"><p class="h3">Czeka na tatę</p><p class="sm mut mt4">Tata odda Ci ' + dad + ' zł.</p></div><div class="btnrow mt8"><button class="btn dark" data-a="e-paid">Tata oddał</button><button class="btn white" data-a="g-exp">Wróć</button></div>';
+    else if (e.acc) act = '<div class="card paper mt8"><p class="h3">Zaakceptowane</p><p class="sm mut mt4">Do oddania tacie: ' + me + ' zł.</p></div><div class="btnrow mt8"><button class="btn dark" data-a="e-paid">Oddałam</button><button class="btn white" data-a="g-exp">Wróć</button></div>';
+    else act = '<div class="card paper mt8"><p class="h3">Akceptujesz?</p><p class="sm mut mt4">Po akceptacji do oddania tacie: ' + me + ' zł.</p></div><div class="btnrow mt8"><button class="btn dark" data-a="e-acc">Akceptuję</button><button class="btn white" data-a="e-split">Inny podział</button></div>';
+    return SB + '<div class="pad">' +
+      '<div class="bar"><button class="ibtn" data-a="g-exp">' + ic('back') + '</button><span class="sm">Wydatek</span><span></span></div>' +
+      '<p class="h1 mt8">' + esc(e.n) + '</p><p class="serif mt8" style="font-size:64px;line-height:.9">' + e.a + '<span style="font-size:24px;vertical-align:top"> zł</span></p>' +
+      '<div class="split mt12"><div style="background:var(--me)"><p class="xs">Ty · ' + (mine ? sh : 100 - sh) + '%</p><p class="h3">' + me + ' zł</p></div><div style="background:var(--dad);text-align:right"><p class="xs">Tata · ' + (mine ? 100 - sh : sh) + '%</p><p class="h3">' + dad + ' zł</p></div></div>' +
+      '<div class="flex g12 mt8 card white" style="padding:12px 16px;border-radius:20px">' + ic('receipt') + '<div class="grow"><p class="b sm">Paragon</p><p class="xs mut">dodał(a): ' + e.who + ' · ' + e.d + '</p></div></div>' +
+      act + '</div>' + tabbar('exp');
+  };
+
+  FV.expNew = function () {
+    return SB + '<div class="pad">' +
+      '<div class="bar"><button class="ibtn" data-a="g-exp">' + ic('back') + '</button><span class="b">Nowy wydatek</span><span></span></div>' +
+      '<div class="field mt10"><p class="xs mut">Za co</p><input id="en" class="inp b" placeholder="np. Basen, karnet"></div>' +
+      '<div class="field mt8"><p class="xs mut">Kwota, zł</p><input id="ea" class="inp b" inputmode="numeric" placeholder="np. 180"></div>' +
+      '<div class="mt8" style="border:1.5px dashed var(--line-strong);border-radius:20px;padding:14px;display:flex;gap:10px;align-items:center">' + ic('receipt') + '<span class="grow">Dołącz paragon</span><span class="xs mut">zdjęcie lub PDF</span></div>' +
+      '<p class="sm mut mt12">Podział (Ty / Tata)</p><div class="seg mt6">' + [50, 60, 70].map(function (x) { return '<button data-a="sp-' + x + '" class="' + (F.eSplit === x ? 'on' : '') + '">' + x + '/' + (100 - x) + '</button>'; }).join('') + '</div>' +
+      '</div><div style="position:absolute;left:16px;right:16px;bottom:90px;z-index:20"><button class="btn dark block" data-a="e-add">Dodaj wydatek</button></div>' + tabbar('exp');
+  };
+
+  var ALB = [['music', 'Koncert', 'radial-gradient(circle at 30% 30%,#f7b49a,#f3a7a2 60%)', 5], ['sun', 'Wakacje', 'radial-gradient(circle at 30% 30%,#ffd8a1,#f6b393 70%)', 4], ['book', 'Szkoła', 'radial-gradient(circle at 30% 30%,#dbe4fb,#9fb6f3 70%)', 3], ['gift', 'Urodziny', 'radial-gradient(circle at 30% 30%,#f6cfe0,#f7a3c4 70%)', 4]];
+
+  FV.kids = function () {
+    var z = F.kid === 'z';
+    state.kid = F.kid;
+    var html = V.kids(), i = 0;
+    html = html.replace(/class="alb" data-a="[^"]*"/g, function () { return 'class="alb" data-a="alb-' + (i++) + '"'; });
+    return html.replace(/<span class="ibtn out">/, '<button class="ibtn" data-a="g-home">' + ic('back') + '</button><span class="ibtn out">');
+  };
+
+  FV.gallery = function () {
+    var a = ALB[F.album], n = a[3] + F.extra[F.album], ps = ['p6', 'p1', 'p3', 'p2', 'p4', 'p5'], h = '';
+    for (var i = 0; i < n; i++) h += '<div class="photo ' + ps[i % 6] + '" style="height:110px"></div>';
+    return SB + '<div class="pad">' +
+      '<div class="bar"><button class="ibtn" data-a="g-kids">' + ic('back') + '</button><span class="sm">Album · ' + (F.kid === 'z' ? 'Zosia' : 'Ala') + '</span><button class="ibtn" data-a="ph-add" aria-label="Dodaj zdjęcie">' + ic('plus') + '</button></div>' +
+      '<h1 class="h1 mt8">' + a[1] + '</h1><p class="sm mut mt6">' + n + ' zdjęć · plus dodaje zdjęcie</p>' +
+      '<div class="mt14" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;max-height:470px;overflow:auto">' + h + '</div></div>' + tabbar('kids');
+  };
+
+  function renderFree() {
+    var html = FV[F.v]();
+    if (F.toast) html += '<div class="toast">' + esc(F.toast) + '</div>';
+    paint(html, F.v);
+    var m = document.getElementById('msgs');
+    if (m) m.scrollTop = m.scrollHeight;
+    var cin = document.getElementById('cin');
+    if (cin) cin.addEventListener('keydown', function (e) { if (e.key === 'Enter') freeAct('c-send'); });
+  }
+  function fquiet() { still = true; renderFree(); still = false; }
+  function toast(t) { F.toast = t; fquiet(); later(function () { F.toast = ''; if (mode === 'free') fquiet(); }, 1800); }
+  function val(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }
+
+  function dadReply(th, text, after) {
+    later(function () { if (F.thread === th && F.v === 'chat') { F.typing = true; fquiet(); } }, 700);
+    later(function () {
+      F.typing = false;
+      F.threads[th].push({ d: 1, t: text });
+      if (after) after();
+      F.notes.unshift({ t: 'Tata · wątek ' + th, s: text, go: 'chat', th: th });
+      if (mode === 'free') fquiet();
+    }, 2200);
+  }
+
+  function sendChat(text) {
+    F.threads[F.thread].push({ d: 0, t: text });
+    F.draft = '';
+    var R = ['Okej, dzięki.', 'Jasne, dam znać.', 'Pasuje mi.', 'Dobrze, ogarnę to.'];
+    dadReply(F.thread, R[F.threads[F.thread].length % R.length]);
+    renderFree();
+  }
+
+  function freeAct(a) {
+    var p = a.split('-'), k = p[0], v = p.slice(1).join('-');
+    if (k === 'g' && F.v === 'home' && /^(chat|tasks|exp|kids)$/.test(v)) { togglePeek(scr.lastElementChild.querySelector('[data-a="' + a + '"]'), v); return; }
+    if (k === 'open') { F.v = v; renderFree(); return; }
+    if (k === 'g' || a.indexOf('tab-') === 0) {
+      var to = k === 'g' ? v : { plan: 'plan', chat: 'chat', tasks: 'tasks', exp: 'exp', kids: 'kids' }[v];
+      F.v = to; F.bell = false; F.tone = null; renderFree(); return;
+    }
+    switch (k) {
+      case 'bell': F.bell = true; fquiet(); return;
+      case 'nb': F.bell = false; fquiet(); return;
+      case 'note': var n = F.notes.splice(+v, 1)[0]; F.bell = false; if (n.th) F.thread = n.th; if (n.go === 'exp') F.open = 0; F.v = n.go === 'exp' ? 'expd' : n.go; renderFree(); return;
+      case 'wk': F.week = true; fquiet(); return;
+      case 'mo': F.week = false; fquiet(); return;
+      case 'day': F.day = +v; fquiet(); return;
+      case 'who': F.tWho = v; var keep = { tt: val('tt'), td: val('td'), tn: val('tn'), fmsg: val('fmsg') }; fquiet(); Object.keys(keep).forEach(function (id) { var e = document.getElementById(id); if (e && keep[id]) e.value = keep[id]; }); return;
+      case 'f':
+        var msg = val('fmsg') || 'Szkoła przesunęła koncert na piątek.';
+        F.moved = true; F.day = 22; F.thread = 'Koncert';
+        var card = { d: 0, t: msg + ' Odbiór Ali: ' + (F.tWho === 'Tata' ? 'Tata' : 'Ty') + ', pt 16:30.', card: 1 };
+        F.threads.Koncert.push(card);
+        later(function () { card.ok = (F.tWho === 'Tata' ? 'Odbierze Alę w pt o 16:30. ' : '') + 'Dodane do planu.'; F.notes.unshift({ t: 'Tata zaakceptował zmianę', s: 'Koncert Zosi, pt 22.12, 17:30', go: 'chat', th: 'Koncert' }); if (mode === 'free') fquiet(); }, 2000);
+        F.v = 'chat'; renderFree(); return;
+      case 'th': F.thread = v; F.typing = false; fquiet(); return;
+      case 'c':
+        var t = val('cin'); if (!t) return;
+        if (HARSH.test(t)) { F.tone = t; F.draft = t; fquiet(); return; }
+        sendChat(t); return;
+      case 't':
+        if (v === 'calm') { var c = calmOf(F.tone); F.tone = null; sendChat(c); return; }
+        if (v === 'asis') { var o = F.tone; F.tone = null; sendChat(o); return; }
+        if (v === 'own') { F.tone = null; fquiet(); var ci = document.getElementById('cin'); if (ci) ci.focus(); return; }
+        if (v === 'add') {
+          var title = val('tt'); if (!title) { document.getElementById('tt').focus(); return; }
+          F.tasks.unshift({ t: title, who: F.tWho, due: val('td'), note: val('tn'), done: false });
+          F.v = 'tasks'; renderFree(); toast(F.tWho === 'Tata' ? 'Zadanie wysłane do taty' : 'Zadanie dodane'); return;
+        }
+        return;
+      case 'tt': F.tasks[+v].done = !F.tasks[+v].done; fquiet(); return;
+      case 'cur': F.costs = 'cur'; fquiet(); return;
+      case 'fix': F.costs = 'fix'; fquiet(); return;
+      case 'er': F.open = +v; F.v = 'expd'; renderFree(); return;
+      case 'e':
+        var e = F.exps[F.open];
+        if (v === 'acc') { e.acc = true; fquiet(); toast('Zaakceptowane, saldo zaktualizowane'); }
+        if (v === 'split') { e.sh = (e.sh || 50) === 50 ? 60 : (e.sh === 60 ? 70 : 50); fquiet(); }
+        if (v === 'paid') { e.ok = true; fquiet(); toast('Rozliczone'); }
+        if (v === 'add') {
+          var nm = val('en'), am = parseInt(val('ea'), 10);
+          if (!nm || !am) { document.getElementById(nm ? 'ea' : 'en').focus(); return; }
+          F.exps.unshift({ n: nm, who: 'Ty', d: '18.12', a: am, ok: false, sh: F.eSplit });
+          F.v = 'exp'; renderFree(); toast('Wydatek wysłany do taty');
+        }
+        return;
+      case 'sp': F.eSplit = +v; var kn = val('en'), ka = val('ea'); fquiet(); document.getElementById('en').value = kn; document.getElementById('ea').value = ka; return;
+      case 'pdf': toast('Rozliczenie za grudzień gotowe do pobrania'); return;
+      case 'kz': F.kid = 'z'; fquiet(); return;
+      case 'kh': F.kid = 'h'; fquiet(); return;
+      case 'alb': F.album = +v; F.v = 'gallery'; renderFree(); return;
+      case 'ph': F.extra[F.album]++; fquiet(); return;
+    }
+  }
+
+  // Actions that work freely (not part of the path).
+  var FREE = {
+    'w-chat': function () { togglePeek(scr.lastElementChild.querySelector('[data-a="w-chat"]'), 'chat'); },
+    'w-tasks': function () { togglePeek(scr.lastElementChild.querySelector('[data-a="w-tasks"]'), 'tasks'); },
+    'w-exp': function () { togglePeek(scr.lastElementChild.querySelector('[data-a="w-exp"]'), 'exp'); },
+    'w-kids': function () { togglePeek(scr.lastElementChild.querySelector('[data-a="w-kids"]'), 'kids'); },
+    wk: function () { state.month = false; render(); },
+    mo: function () { state.month = true; render(); },
+    cur: function () { state.costs = 'cur'; render(); },
+    fix: function () { state.costs = 'fix'; render(); },
+    kz: function () { state.kid = 'z'; render(); },
+    kh: function () { state.kid = 'h'; render(); }
+  };
+
+  scr.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-a]');
+    if (mode === 'free') { if (el) freeAct(el.getAttribute('data-a')); return; }
+    var st = STEPS[state.i];
+    if (!el) return;
+    var a = el.getAttribute('data-a');
+    if (st.banner && !state.bell && a === 'bell') { state.bell = true; quiet(); return; }
+    if (st.t && a === st.t && !(st.banner && !state.bell)) {
+      if (((a === 'send' || a === 'addTask') && !state.typed) || (a === 'home' && st.v === 'chat1' && !state.reply) || (a === 'sendDraft' && !state.draft)) { nudge(); return; }
+      if (st.v === 'exp' && a === 'row' && state.costs !== 'cur') return;
+      go(state.i + 1);
+    } else if (FREE[a]) {
+      FREE[a]();
+    } else {
+      nudge();
+    }
+  });
+
+  // Jump to the start of a stage from the progress bar.
+  document.getElementById('prog').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-stage]');
+    if (!b) return;
+    var s = +b.getAttribute('data-stage');
+    for (var k = 0; k < STEPS.length; k++) if (STEPS[k].s === s) { state.costs = 'cur'; state.kid = 'z'; go(k); break; }
+  });
+  document.getElementById('restart').addEventListener('click', function () {
+    if (mode === 'free') { timers.forEach(clearTimeout); timers = []; freeReset(); renderFree(); } else reset();
+  });
+
+  // Switch between the guided path and free clicking.
+  document.getElementById('modes').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-m]');
+    if (!b || b.getAttribute('data-m') === mode) return;
+    mode = b.getAttribute('data-m');
+    timers.forEach(clearTimeout); timers = [];
+    [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); });
+    document.body.classList.toggle('free', mode === 'free');
+    if (mode === 'free') { freeReset(); renderFree(); document.getElementById('embHint').textContent = 'Swobodnie: wszystko działa, napisz wiadomość, dodaj zadanie albo wydatek.'; } else reset();
+  });
+  freeReset();
+  var qs = new URLSearchParams(location.search);
+  if (window.RAZEM_EMBED || qs.get('embed') === '1') document.body.classList.add('embed');
+  if (qs.get('hint') === '0') document.body.classList.add('nohint');
+
+  reset();
+  var q = +(new URLSearchParams(location.search).get('krok') || 0);
+  if (q > 0 && q <= STEPS.length) go(q - 1);
+  if (new URLSearchParams(location.search).get('tryb') === 'swobodny') document.querySelector('[data-m="free"]').click();
+})();
+</script>
+</body>
+</html>
